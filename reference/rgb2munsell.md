@@ -82,7 +82,7 @@ color
 rgb2munsell(color)
 #> rgb2munsell() will be deprecated in aqp 2.1, please use col2Munsell() instead.
 #>     hue value chroma        sigma
-#> 1  10YR   3.0      5 4.410418e-14
-#> 2 2.5YR   5.0      6 2.796756e-15
-#> 3   5YR   2.5      2 3.177668e-14
+#> 1  10YR   3.0      5 4.570028e-14
+#> 2 2.5YR   5.0      6 2.672830e-14
+#> 3   5YR   2.5      2 4.435548e-14
 ```

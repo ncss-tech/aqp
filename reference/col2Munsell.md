@@ -58,19 +58,19 @@ D.E. Beaudette
 # vector of named R colors
 col2Munsell(c('red', 'green', 'blue'))
 #>    hue value chroma        sigma
-#> 1  10R   5.0     26 5.334215e-14
-#> 2 10GY   8.5     22 1.111449e-14
+#> 1  10R   5.0     26 4.666329e-14
+#> 2 10GY   8.5     22 6.317631e-14
 #> 3  5PB   1.0     44 0.000000e+00
 
 # sRGB matrix in the range of 0-255
 col2Munsell(cbind(255, 0, 0))
 #>   hue value chroma        sigma
-#> 1 10R     5     26 5.334215e-14
+#> 1 10R     5     26 4.666329e-14
 
 # sRGB matrix in the range of 0-1
 col2Munsell(cbind(1, 0, 0))
 #>   hue value chroma        sigma
-#> 1 10R     5     26 5.334215e-14
+#> 1 10R     5     26 4.666329e-14
 
 # 10YR 5/6 in CIELAB
 col2Munsell(
@@ -114,7 +114,7 @@ col2Munsell(
   space = 'sRGB'
 )
 #>   hue value chroma        sigma
-#> 1 10R     5     26 5.334215e-14
+#> 1 10R     5     26 4.666329e-14
 
 # keep examples from using more than 2 cores
 data.table::setDTthreads(Sys.getenv("OMP_THREAD_LIMIT", unset = 2))
@@ -138,7 +138,7 @@ color
 # sigma is the dE00 color contrast metric
 col2Munsell(color, space = 'sRGB')
 #>     hue value chroma        sigma
-#> 1  10YR   3.0      5 4.410418e-14
-#> 2 2.5YR   5.0      6 2.796756e-15
-#> 3   5YR   2.5      2 3.177668e-14
+#> 1  10YR   3.0      5 4.570028e-14
+#> 2 2.5YR   5.0      6 2.672830e-14
+#> 3   5YR   2.5      2 4.435548e-14
 ```

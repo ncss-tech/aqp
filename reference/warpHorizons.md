@@ -1,19 +1,23 @@
 # Inflate / Deflate Horizon Thickness
 
-This function applies a warping factor to the horizons of a
-single-profile `SoilProfileCollection` object. Warping values \>1 will
-inflate horizon thickness, values \<1 will deflate horizon thickness.
+This function applies one or more warping factors to the horizons of
+profiles within a `SoilProfileCollection` object. Warping values \>1
+will inflate horizon thickness, values \<1 will deflate horizon
+thickness. Iteration over profiles is performed by
+[`profileApply()`](https://ncss-tech.github.io/aqp/reference/profileApply.md).
 
 ## Usage
 
 ``` r
 warpHorizons(
   x,
+  equalize = FALSE,
   fact = NULL,
   scaleTo = NULL,
   soilDepthFun = estimateSoilDepth,
   updateProfileID = TRUE,
-  suffix = "-w"
+  suffix = "-w",
+  ...
 )
 ```
 
@@ -21,7 +25,21 @@ warpHorizons(
 
 - x:
 
-  a `SoilProfileCollection` object with a single soil profile
+  a `SoilProfileCollection` object
+
+- equalize:
+
+  logical, when `TRUE`, horizon-specific `fact` are computed so that the
+  warped thickness of all horizons are equal, within the original
+  maximum depth of `x`. When `TRUE`, `fact` and `scaleTo` arguments are
+  ignored. Warping factors are computed via:
+
+  1.  compute horizon thickness vector over all horizons
+
+  2.  compute constant thickness required for total depth of `x`,
+      estimated via `max(x)`
+
+  3.  rescale original thickness vector accordingly
 
 - fact:
 
@@ -56,6 +74,11 @@ warpHorizons(
 - suffix:
 
   character; suffix added to profile IDs when `updateProfileID = TRUE`
+
+- ...:
+
+  additional arguments to
+  [`profileApply()`](https://ncss-tech.github.io/aqp/reference/profileApply.md)
 
 ## Value
 
@@ -128,10 +151,7 @@ s <- quickSPC(.template)
 s$f <- runif(n = nrow(s), min = 0.8, max = 1.2)
 
 # warp horizons by profile, result is a list of SPCs
-s.w <- profileApply(s, FUN = warpHorizons, fact = 'f')
-
-# flatten list -> SoilProfileCollection
-s.w <- combine(s.w)
+s.w <- warpHorizons(s, fact = 'f')
 
 # combine with original SPC
 x <- combine(s, s.w)
@@ -160,12 +180,7 @@ plotSPC(
 s <- quickSPC(.template)
 
 # warp horizons by profile, result is a list of SPCs
-w <- profileApply(s, FUN = function(i) {
-  warpHorizons(i, scaleTo = 100, soilDepthFun = estimateSoilDepth)
-})
-
-# flatten list -> SoilProfileCollection
-w <- combine(w)
+w <- warpHorizons(s, scaleTo = 100, soilDepthFun = estimateSoilDepth)
 
 # combine with original SPC
 x <- combine(s, w)
@@ -187,5 +202,7 @@ plotSPC(
 )
 
 abline(h = 100, lty = 3)
+
+
 
 ```

@@ -71,7 +71,7 @@ colorContrastPlot(
 - ...:
 
   further arguments to
-  [`colorspace::swatchplot`](https://zeileis.codeberg.page/colorspace/reference/swatchplot.html)
+  [`colorspace::swatchplot`](https://rdrr.io/pkg/colorspace/man/swatchplot.html)
 
 ## Note
 

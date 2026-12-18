@@ -1,5 +1,15 @@
 # Changelog
 
+## aqp 2.3.3 (development)
+
+CRAN release: 2026-10-28
+
+- updates to
+  [`warpHorizons()`](https://ncss-tech.github.io/aqp/reference/warpHorizons.md):
+  - fixed minor bug with rounding when specifying `scaleTo` argument
+  - new argument `equalize` for computing warping parameters which
+    result in horizons of equal thickness
+
 ## aqp 2.3.2 (2026-04-29)
 
 CRAN release: 2026-04-30
