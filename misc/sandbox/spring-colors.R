@@ -1,7 +1,7 @@
 library(aqp)
 library(grDevices)
 
-x <- read.csv('spring-colors.csv')
+x <- read.csv('misc/sandbox/spring-colors.csv')
 
 
 x.sRGB <- convertColor(x[, c('L', 'A', 'B')], from = 'Lab', to = 'sRGB', from.ref.white = 'D65', to.ref.white = 'D65')

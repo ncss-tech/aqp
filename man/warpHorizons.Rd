@@ -6,15 +6,24 @@
 \usage{
 warpHorizons(
   x,
+  equalize = FALSE,
   fact = NULL,
   scaleTo = NULL,
   soilDepthFun = estimateSoilDepth,
   updateProfileID = TRUE,
-  suffix = "-w"
+  suffix = "-w",
+  ...
 )
 }
 \arguments{
-\item{x}{a \code{SoilProfileCollection} object with a single soil profile}
+\item{x}{a \code{SoilProfileCollection} object}
+
+\item{equalize}{logical, when \code{TRUE}, horizon-specific \code{fact} are computed so that the warped thickness of all horizons are equal, within the original maximum depth of \code{x}. When \code{TRUE}, \code{fact} and \code{scaleTo} arguments are ignored. Warping factors are computed via:
+\enumerate{
+\item compute horizon thickness vector over all horizons
+\item compute constant thickness required for total depth of \code{x}, estimated via \code{max(x)}
+\item rescale original thickness vector accordingly
+}}
 
 \item{fact}{numeric or character; warping factor specified as a single numeric value, vector of numeric values (length = \code{nrow(x)}), or column name of a horizon level attribute containing numeric values}
 
@@ -29,12 +38,14 @@ warpHorizons(
 \item{updateProfileID}{logical; modify profile IDs}
 
 \item{suffix}{character; suffix added to profile IDs when \code{updateProfileID = TRUE}}
+
+\item{\dots}{additional arguments to \code{\link[=profileApply]{profileApply()}}}
 }
 \value{
 a modified version of \code{x}, \code{SoilProfileCollection} object
 }
 \description{
-This function applies a warping factor to the horizons of a single-profile \code{SoilProfileCollection} object. Warping values >1 will inflate horizon thickness, values <1 will deflate horizon thickness.
+This function applies one or more warping factors to the horizons of profiles within a \code{SoilProfileCollection} object. Warping values >1 will inflate horizon thickness, values <1 will deflate horizon thickness. Iteration over profiles is performed by \code{\link[=profileApply]{profileApply()}}.
 }
 \examples{
 
@@ -95,10 +106,7 @@ s <- quickSPC(.template)
 s$f <- runif(n = nrow(s), min = 0.8, max = 1.2)
 
 # warp horizons by profile, result is a list of SPCs
-s.w <- profileApply(s, FUN = warpHorizons, fact = 'f')
-
-# flatten list -> SoilProfileCollection
-s.w <- combine(s.w)
+s.w <- warpHorizons(s, fact = 'f')
 
 # combine with original SPC
 x <- combine(s, s.w)
@@ -126,12 +134,7 @@ plotSPC(
 s <- quickSPC(.template)
 
 # warp horizons by profile, result is a list of SPCs
-w <- profileApply(s, FUN = function(i) {
-  warpHorizons(i, scaleTo = 100, soilDepthFun = estimateSoilDepth)
-})
-
-# flatten list -> SoilProfileCollection
-w <- combine(w)
+w <- warpHorizons(s, scaleTo = 100, soilDepthFun = estimateSoilDepth)
 
 # combine with original SPC
 x <- combine(s, w)
@@ -153,6 +156,8 @@ plotSPC(
 )
 
 abline(h = 100, lty = 3)
+
+
 
 }
 \author{

@@ -5,11 +5,20 @@
 
 #' @title Inflate / Deflate Horizon Thickness
 #' 
-#' @description This function applies a warping factor to the horizons of a single-profile `SoilProfileCollection` object. Warping values >1 will inflate horizon thickness, values <1 will deflate horizon thickness.
+#' @description This function applies one or more warping factors to the horizons of profiles within a `SoilProfileCollection` object. Warping values >1 will inflate horizon thickness, values <1 will deflate horizon thickness. Iteration over profiles is performed by [aqp::profileApply()].
 #'
-#' @param x a `SoilProfileCollection` object with a single soil profile
+#' @param x a `SoilProfileCollection` object
+#' 
+#' @param equalize logical, when `TRUE`, horizon-specific `fact` are computed so that the warped thickness of all horizons are equal, within the original maximum depth of `x`. When `TRUE`, `fact` and `scaleTo` arguments are ignored. Warping factors are computed via:
+#' 
+#'  1. compute horizon thickness vector over all horizons
+#' 
+#'  2. compute constant thickness required for total depth of `x`, estimated via `max(x)`
+#'  
+#'  3. rescale original thickness vector accordingly
 #' 
 #' @param fact numeric or character; warping factor specified as a single numeric value, vector of numeric values (length = `nrow(x)`), or column name of a horizon level attribute containing numeric values
+#' 
 #' 
 #' @param scaleTo numeric, target depth resulting from rescaling all horizon thickness values, due to rounding the actual depth may be within +/- 1 depth unit
 #' 
@@ -21,6 +30,8 @@
 #' @param updateProfileID logical; modify profile IDs
 #' 
 #' @param suffix character; suffix added to profile IDs when `updateProfileID = TRUE`
+#' 
+#' @param \dots additional arguments to [aqp::profileApply()]
 #' 
 #' @author D.E. Beaudette and S.W. Salley
 #'
@@ -86,11 +97,8 @@
 #' s$f <- runif(n = nrow(s), min = 0.8, max = 1.2)
 #' 
 #' # warp horizons by profile, result is a list of SPCs
-#' s.w <- profileApply(s, FUN = warpHorizons, fact = 'f')
+#' s.w <- warpHorizons(s, fact = 'f')
 #'
-#' # flatten list -> SoilProfileCollection
-#' s.w <- combine(s.w)
-#' 
 #' # combine with original SPC
 #' x <- combine(s, s.w)
 #' 
@@ -117,12 +125,7 @@
 #' s <- quickSPC(.template)
 #' 
 #' # warp horizons by profile, result is a list of SPCs
-#' w <- profileApply(s, FUN = function(i) {
-#'   warpHorizons(i, scaleTo = 100, soilDepthFun = estimateSoilDepth)
-#' })
-#' 
-#' # flatten list -> SoilProfileCollection
-#' w <- combine(w)
+#' w <- warpHorizons(s, scaleTo = 100, soilDepthFun = estimateSoilDepth)
 #' 
 #' # combine with original SPC
 #' x <- combine(s, w)
@@ -145,61 +148,104 @@
 #' 
 #' abline(h = 100, lty = 3)
 #'
-warpHorizons <- function(x, fact = NULL, scaleTo = NULL, soilDepthFun = estimateSoilDepth, updateProfileID = TRUE, suffix = '-w') {
+#'
+#'
+warpHorizons <- function(x, equalize = FALSE, fact = NULL, scaleTo = NULL, soilDepthFun = estimateSoilDepth, updateProfileID = TRUE, suffix = '-w', ...) {
+  
+  .res <- profileApply(
+    x, 
+    FUN = .warpSingleProfileHorizons, 
+    equalize = equalize, 
+    fact = fact,
+    scaleTo = scaleTo,
+    soilDepthFun = soilDepthFun, 
+    updateProfileID = updateProfileID,
+    suffix = suffix,
+    ...)
+  
+  .res <- combine(.res)
+  
+  return(.res)
+  
+}
+
+
+
+# applied to SPC with single profile
+.warpSingleProfileHorizons <- function(x, equalize, fact, scaleTo, soilDepthFun, updateProfileID, suffix) {
   
   ## TODO: 
   ## * vectorize over profiles (internal function via profileApply)
   ## * move argument checking to main function
   ## * make more efficient
+  ## * add `anchor` (top or bottom) argument to simulate deflation / inflation
+  
+  # ritual sacrifice to CRAN diety
+  .BOTTOM <- NULL
+  .TOP <- NULL
   
   # extract parts and pieces of the SPC
   .h <- horizons(x)
   .htb <- horizonDepths(x)
   .n <- nrow(.h)
   
-  # sanity check: fact should be:
-  # * NULL, not specified in favor of scaleTo
-  # * numeric, length == 1, used by all horizons
-  # * numeric, length == nrow(x), each horizon has its own factor
-  # * hz column name
-  
-  if(!is.null(fact)) {
-    if(inherits(fact, 'character')) {
-      fact <- x[[fact]]
-      if(is.null(fact)) {
-        stop('fact must name a column in horizons', call. = FALSE)
+
+  # when `equalize == TRUE`  
+  # short-circuit `fact` and `scaleTo` arguments
+  if(equalize) {
+    
+    # compute equal-thickness warping factors
+    .thk <- (x[, , .BOTTOM] - x[, , .TOP])
+    
+    .const <- rep(max(x) / nrow(x), times = nrow(x))
+    fact <- .const / .thk
+  } else {
+    
+    # using `fact` or `scaleTo`
+    
+    # sanity check: fact should be:
+    # * NULL, not specified in favor of scaleTo
+    # * numeric, length == 1, used by all horizons
+    # * numeric, length == nrow(x), each horizon has its own factor
+    # * hz column name
+    
+    if(!is.null(fact)) {
+      if(inherits(fact, 'character')) {
+        fact <- x[[fact]]
+        if(is.null(fact)) {
+          stop('fact must name a column in horizons', call. = FALSE)
+        }
+      } else if(inherits(fact, 'numeric')) {
+        
+        if(length(fact) > 1 && length(fact) != .n) {
+          stop('fact must be length 1 or nrow(x)', call. = FALSE)
+        }
+        
+      } else {
+        stop('fact must be either character vector or numeric', call. = FALSE)
       }
-    } else if(inherits(fact, 'numeric')) {
+    } else if(!is.null(scaleTo)) {
       
-      if(length(fact) > 1 && length(fact) != .n) {
-        stop('fact must be length 1 or nrow(x)', call. = FALSE)
+      if(length(scaleTo) > 1) {
+        stop('scaleTo should have length of 1')
       }
+      
+      # compute fact from scaleTo and soil depth
+      # this requires
+      fact <- (1 / soilDepthFun(x)) * scaleTo
       
     } else {
-      stop('fact must be either character vector or numeric', call. = FALSE)
+      # identity
+      message('no scaling factor provided, using `fact = 1`')
+      fact <- 1
     }
-  } else if(!is.null(scaleTo)) {
-    
-    if(length(scaleTo) > 1) {
-      stop('scaleTo should have length of 1')
-    }
-    
-    # compute fact from scaleTo and soil depth
-    # this requires
-    fact <- (1 / soilDepthFun(x)) * scaleTo
-    
-  } else {
-    # identity
-    message('no scaling factor provided, using `fact = 1`')
-    fact <- 1
   }
   
   # warping is applied to horizon thickness
   .thick <- .h[[.htb[2]]] - .h[[.htb[1]]]
   
   # apply inflation/deflation factor to horizon thickness
-  # round to integers
-  .thick <- round(.thick * fact)
+  .thick <- .thick * fact
   
   # future: apply offset here
   
@@ -212,8 +258,13 @@ warpHorizons <- function(x, fact = NULL, scaleTo = NULL, soilDepthFun = estimate
   .bottoms <- c(cumsum(.thick))
   
   # replace original values
-  .h[[.htb[1]]] <- .tops
-  .h[[.htb[2]]] <- .bottoms
+  # round to integers
+  .h[[.htb[1]]] <- round(.tops)
+  .h[[.htb[2]]] <- round(.bottoms)
+  
+  # keep track of warp factor
+  .h[['.warpFactor']] <- fact
+  
   
   # re-pack horizons
   replaceHorizons(x) <- .h

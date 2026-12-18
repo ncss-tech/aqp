@@ -54,3 +54,28 @@ test_that("warping factor is a horizon level attribute", {
 })
 
 
+test_that("iteration over multiple profiles", {
+  
+  .template <- c(
+    'P1:AAA|BwBwBwBw|CCCCCCC|CdCdCdCd',
+    'P2:ApAp|AA|E|BhsBhs|Bw1Bw1|CCCCC',
+    'P3:A|Bt1Bt1Bt1|Bt2Bt2Bt2|Bt3|Cr|RRRRR',
+    'P4:AAAAA|CCC|RRRRRR'
+  )
+  
+  # each horizon label is '10' depth-units (default)
+  s <- quickSPC(.template)
+  
+  # warp horizons by profile, result is a list of SPCs
+  w <- warpHorizons(s, scaleTo = 133, soilDepthFun = max)
+  
+  # there should be 4 profiles in the resulting SPC
+  expect_true(length(w) == 4)
+  
+  # all should be scaled to the same depth
+  expect_true(all(profileApply(w, max) == 133))
+  
+})
+
+
+

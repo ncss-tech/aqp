@@ -1,3 +1,8 @@
+# aqp 2.3.3 (development)
+ * updates to `warpHorizons()`:
+   - fixed minor bug with rounding when specifying `scaleTo` argument
+   - new argument `equalize` for computing warping parameters which result in horizons of equal thickness
+
 # aqp 2.3.2 (2026-04-29)
  * CRAN release
  * `fixOverlap()` gains new method 'hybrid', useful for nudging sketches or labels to avoid overlap
