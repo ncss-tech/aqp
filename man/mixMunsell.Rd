@@ -22,16 +22,16 @@ mixMunsell(
 \item{mixingMethod}{approach used to simulate a mixture:
 \itemize{
 \item \code{exact}: simulate a subtractive mixture of pigments, color conversion via CIE1931 color-matching functions (see details)
-\item \code{reference}: simulate a subtractive mixture of pigments, selecting \code{n} closest reference spectra from \code{\link{munsell.spectra.wide}} (requires \code{gower} package)
+\item \code{reference}: (deprecated) simulate a subtractive mixture of pigments, selecting \code{n} closest reference spectra from \code{\link{munsell.spectra.wide}} (requires \code{gower} package); use \code{'exact'} or \code{'estimate'} instead
 \item \code{estimate}: closest Munsell chip to a weighted mean of CIELAB coordinates (fastest)
 \item \code{adaptive}: use \code{exact} method when possible, falling-back to \code{estimate} (weighted mean of CIELAB coordinates) otherwise
 }}
 
-\item{n}{number of closest matching color chips (\code{mixingMethod = reference} only)}
+\item{n}{number of closest matching color chips (\code{mixingMethod = 'reference'} only, deprecated)}
 
-\item{keepMixedSpec}{keep weighted geometric mean spectra, final result is a \code{list} (\code{mixingMethod = reference} only)}
+\item{keepMixedSpec}{keep weighted geometric mean spectra, final result is a \code{list} (\code{mixingMethod = 'reference'} or \code{'exact'})}
 
-\item{distThreshold}{spectral distance used to compute \code{scaledDistance}, default value is based on an analysis of spectral distances associated with adjacent Munsell color chips. This argument is only used with  \code{mixingMethod = 'reference'}.}
+\item{distThreshold}{spectral distance used to compute \code{scaledDistance}, default value is based on an analysis of spectral distances associated with adjacent Munsell color chips. This argument is only used with \code{mixingMethod = 'reference'} (deprecated).}
 
 \item{...}{additional arguments to \code{\link{spec2Munsell}}}
 }

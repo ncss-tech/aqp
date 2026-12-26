@@ -41,7 +41,10 @@ test_that("mixMunsell works as expected", {
 test_that("multiple matches", {
   skip_if_not_installed('gower')
   
-  m <- mixMunsell(c('10YR 6/2', '10YR 2/2'), mixingMethod = 'reference', n = 3)
+  expect_warning(
+    m <- mixMunsell(c('10YR 6/2', '10YR 2/2'), mixingMethod = 'reference', n = 3),
+    regexp = 'deprecated'
+  )
   
   # verified results
   expect_true(nrow(m) == 3)
@@ -56,7 +59,10 @@ test_that("multiple matches", {
 test_that("mixed spectra option", {
   skip_if_not_installed('gower')
   
-  mx <- mixMunsell(c('10YR 6/2', '10YR 2/2'), n = 3, mixingMethod = 'reference', keepMixedSpec = TRUE)
+  expect_warning(
+    mx <- mixMunsell(c('10YR 6/2', '10YR 2/2'), n = 3, mixingMethod = 'reference', keepMixedSpec = TRUE),
+    regexp = 'deprecated'
+  )
   
   # results are a list vs. data.frame
   expect_true(inherits(mx, 'list'))
@@ -108,15 +114,31 @@ test_that("reference mixing methods", {
   
   # reference
   # requires gower package
-  mx <- mixMunsell(c('10YR 6/2', '10YR 2/2'), mixingMethod = 'reference')
+  expect_warning(
+    mx <- mixMunsell(c('10YR 6/2', '10YR 2/2'), mixingMethod = 'reference'),
+    regexp = 'deprecated'
+  )
   expect_true(mx$munsell[1] == '10Y 4/3')
   
   ## some reference spectra missing
   
   # message and NA
-  expect_message(mx <- mixMunsell(c('10YR 6/2', '10YR 1/1'), mixingMethod = 'reference'))
+  expect_warning(
+    expect_message(mx <- mixMunsell(c('10YR 6/2', '10YR 1/1'), mixingMethod = 'reference')),
+    regexp = 'deprecated'
+  )
   expect_true(is.na(mx$munsell[1]))
   
+})
+
+test_that("mixingMethod = 'reference' is deprecated", {
+  expect_condition(
+    suppressMessages(
+      try(mixMunsell(c('10YR 6/2', '10YR 2/2'), mixingMethod = 'reference'), silent = TRUE)
+    ),
+    regexp = 'deprecated',
+    class = 'deprecatedWarning'
+  )
 })
 
 test_that("additional arguments via ...", {
