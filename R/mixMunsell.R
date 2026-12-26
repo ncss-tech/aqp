@@ -125,17 +125,17 @@
 #'    
 #'    * `exact`: simulate a subtractive mixture of pigments, color conversion via CIE1931 color-matching functions (see details)
 #'    
-#'    * `reference`: simulate a subtractive mixture of pigments, selecting `n` closest reference spectra from [`munsell.spectra.wide`] (requires `gower` package)
+#'    * `reference`: (deprecated) simulate a subtractive mixture of pigments, selecting `n` closest reference spectra from [`munsell.spectra.wide`] (requires `gower` package); use `'exact'` or `'estimate'` instead
 #'    
 #'    * `estimate`: closest Munsell chip to a weighted mean of CIELAB coordinates (fastest)
 #'    
 #'    * `adaptive`: use `exact` method when possible, falling-back to `estimate` (weighted mean of CIELAB coordinates) otherwise
 #'
-#' @param n number of closest matching color chips (`mixingMethod = reference` only)
+#' @param n number of closest matching color chips (`mixingMethod = 'reference'` only, deprecated)
 #'
-#' @param keepMixedSpec keep weighted geometric mean spectra, final result is a `list` (`mixingMethod = reference` only)
+#' @param keepMixedSpec keep weighted geometric mean spectra, final result is a `list` (`mixingMethod = 'reference'` or `'exact'`)
 #' 
-#' @param distThreshold spectral distance used to compute `scaledDistance`, default value is based on an analysis of spectral distances associated with adjacent Munsell color chips. This argument is only used with  `mixingMethod = 'reference'`.
+#' @param distThreshold spectral distance used to compute `scaledDistance`, default value is based on an analysis of spectral distances associated with adjacent Munsell color chips. This argument is only used with `mixingMethod = 'reference'` (deprecated).
 #' 
 #' @param ... additional arguments to [`spec2Munsell`]
 #'
@@ -202,6 +202,16 @@ mixMunsell <- function(x, w = rep(1, times = length(x)) / length(x), mixingMetho
   # enforce mixing method
   mixingMethod <- match.arg(mixingMethod)
   
+  # deprecate 'reference' mixing method
+  if (mixingMethod == 'reference') {
+    .Deprecated(
+      new = "mixingMethod = 'exact'",
+      old = "mixingMethod = 'reference'",
+      package = 'aqp',
+      msg = "`mixingMethod = 'reference'` is deprecated, please use `'exact'` or `'estimate'` instead."
+    )
+  }
+
   # multiple matches only possible when using mixingMethod == 'reference'
   if((n > 1) && mixingMethod != 'reference') {
     stop('`n` is only valid for `mixingMethod = "reference"`', call. = FALSE)
